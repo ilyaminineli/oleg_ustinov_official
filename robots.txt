@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://olegustinov.com/sitemap.xml
