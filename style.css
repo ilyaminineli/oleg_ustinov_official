@@ -848,3 +848,151 @@ footer {
     font-size: 14px;
   }
 }
+
+
+/* Reading comfort: keep the editorial grid, improve the text measure and rhythm. */
+body {
+  font-size: 16px;
+  line-height: 1.65;
+}
+p {
+  text-wrap: pretty;
+}
+.site-header,
+.site-header nav a,
+footer,
+.eyebrow,
+.mono,
+.meta,
+.tag,
+.sort-btn,
+.series-count,
+.detail-heading,
+.archive-status,
+.conception-link,
+.filter-label,
+.concept-actions,
+.concept-reader-bar {
+  line-height: 1.5;
+}
+.site-header nav a {
+  font-size: 13px;
+}
+.text-grid p,
+.cv-bio p,
+.cv-entry-content p,
+.timeline-item p,
+.intro-block p,
+.projects-empty,
+.concept-reader-body p,
+.concept-preview p,
+.docx-content p {
+  font-size: 17px;
+  line-height: 1.75;
+}
+.text-grid p,
+.cv-bio p,
+.cv-entry-content p,
+.timeline-item p,
+.concept-reader-body p,
+.concept-preview p {
+  max-width: 70ch;
+}
+.concept-reader-body,
+.concept-preview,
+.docx-content {
+  font-size: 17px;
+  line-height: 1.75;
+}
+.concept-reader-body h2,
+.concept-preview h2,
+.docx-content h2 {
+  margin: 2.1em 0 0.65em;
+  font-size: clamp(24px, 3vw, 34px);
+  line-height: 1.2;
+  letter-spacing: -0.035em;
+}
+.concept-reader-body h3,
+.concept-preview h3,
+.docx-content h3 {
+  margin: 1.7em 0 0.5em;
+  font-size: 21px;
+  line-height: 1.3;
+}
+.concept-reader-body ul,
+.concept-reader-body ol,
+.concept-preview ul,
+.concept-preview ol,
+.docx-content ul,
+.docx-content ol {
+  padding-left: 1.5em;
+  margin: 0.8em 0 1.2em;
+}
+.concept-reader-body li,
+.concept-preview li,
+.docx-content li {
+  padding-left: 0.25em;
+  margin: 0.35em 0;
+  line-height: 1.7;
+}
+.concept-reader-body blockquote,
+.concept-preview blockquote,
+.docx-content blockquote {
+  margin: 1.4em 0;
+  padding: 0.2em 0 0.2em 1.1em;
+  border-left: 2px solid var(--line);
+  color: #444;
+}
+.concept-reader-body a,
+.concept-preview a,
+.docx-content a {
+  text-decoration: underline;
+  text-decoration-color: var(--line);
+  text-underline-offset: 3px;
+}
+.concept-reader-body code,
+.concept-preview code,
+.docx-content code {
+  font-family: "DM Mono", monospace;
+  font-size: 0.88em;
+  overflow-wrap: anywhere;
+}
+.concept-reader-body hr,
+.concept-preview hr {
+  border: 0;
+  border-top: 1px solid var(--line);
+  margin: 2em 0;
+}
+.contact-list {
+  line-height: 1.2;
+}
+.contact-list a {
+  overflow-wrap: anywhere;
+}
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+}
+@media (max-width: 800px) {
+  body { font-size: 16px; }
+  .text-grid p,
+  .cv-bio p,
+  .cv-entry-content p,
+  .timeline-item p,
+  .intro-block p,
+  .projects-empty,
+  .concept-reader-body p,
+  .concept-preview p,
+  .docx-content p { font-size: 16px; line-height: 1.75; }
+}
+@media (max-width: 480px) {
+  .site-header nav { font-size: 12px; }
+  .site-header nav a { font-size: 12px; }
+  .concept-reader-body,
+  .concept-preview { font-size: 16px; }
+}
