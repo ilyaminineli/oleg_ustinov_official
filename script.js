@@ -370,7 +370,7 @@ function renderArchive() {
             </div>
             <div class="series-foot standalone-card-foot">
               <span>${safeHtml(main.metadata || "")}</span>
-              <span>${details ? `${details} details ↗` : "view ↗"}</span>
+              <span>${details ? `${details} details` : "view"}</span>
             </div>
           </div>
         </article>`;
@@ -414,7 +414,7 @@ function renderArchive() {
           </div>
           <div class="series-foot">
             <span>${details ? `${details} details` : ""}</span>
-            <span>${concept || info?.concept ? "concept ↗" : ""}</span>
+            <span>${concept || info?.concept ? "concept" : ""}</span>
           </div>
         </div>
       </article>`;
@@ -567,7 +567,7 @@ async function renderMarkdown(path, container) {
     container.innerHTML = `<div class="concept-content">${markdownToHtml(markdown)}</div>`;
   } catch (error) {
     console.error(error);
-    container.innerHTML = `<div class="concept-error">Could not render this text here. <a href="${githubFileUrl(path)}" target="_blank" rel="noreferrer">Open the source ↗</a></div>`;
+    container.innerHTML = `<div class="concept-error">Could not render this text here. <a href="${githubFileUrl(path)}" target="_blank" rel="noreferrer">Open the source</a></div>`;
   }
 }
 
@@ -586,7 +586,7 @@ function conceptMarkup(concept) {
     </div>
     <div class="concept-actions">
       <span>embedded markdown</span>
-      <a class="conception-link-inline" href="${githubFileUrl(file.path)}" target="_blank" rel="noreferrer">source ↗</a>
+      <a class="conception-link-inline" href="${githubFileUrl(file.path)}" target="_blank" rel="noreferrer">source</a>
     </div>
     <div class="concept-preview" data-concept-preview><span>loading text…</span></div>
   </section>`;
@@ -605,7 +605,7 @@ function openConcept(path, title = "Conception") {
   <section class="concept-reader">
     <div class="concept-reader-bar">
       <span>conception</span>
-      <a href="${githubFileUrl(path)}" target="_blank" rel="noreferrer">source ↗</a>
+      <a href="${githubFileUrl(path)}" target="_blank" rel="noreferrer">source</a>
     </div>
     <div class="concept-reader-body" data-concept-reader>loading text…</div>
   </section>`;
@@ -715,7 +715,7 @@ function renderConceptions() {
       <div class="conception-files">
         ${
           file
-            ? `<button class="conception-open-list" data-concept-path="${safeHtml(file.path)}" data-concept-title="${safeHtml(displaySeries(concept.folder))}">read on site ↗</button>`
+            ? `<button class="conception-open-list" data-concept-path="${safeHtml(file.path)}" data-concept-title="${safeHtml(displaySeries(concept.folder))}">read on site</button>`
             : concept.files
                 .map(
                   (item) =>

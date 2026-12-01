@@ -48,7 +48,7 @@
         <div class="series-tags">${workTags(main)}</div>
         <div class="series-foot standalone-card-foot">
           <span>${safeHtml(main.metadata || "")}</span>
-          <span>${details ? `${details} details ↗` : "view ↗"}</span>
+          <span>${details ? `${details} details` : "view"}</span>
         </div>
       </div>
     </article>`;
@@ -106,7 +106,7 @@
         </div>
         <div class="series-foot">
           <span>${details ? `${details} details` : ""}</span>
-          <span>${concept || info?.concept ? "concept ↗" : ""}</span>
+          <span>${concept || info?.concept ? "concept" : ""}</span>
         </div>
       </div>
     </article>`;
