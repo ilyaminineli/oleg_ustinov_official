@@ -996,3 +996,157 @@ button:focus-visible {
   .concept-reader-body,
   .concept-preview { font-size: 16px; }
 }
+
+
+/* Accessibility and reading refinement — preserve the existing visual system. */
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 4px;
+}
+.site-header nav a,
+.logo,
+.arrow-link,
+.contact-list a,
+.conception-link,
+.tag,
+.sort-btn,
+.conception-open-list,
+.concept-open {
+  text-underline-offset: 0.22em;
+}
+.site-header nav a:focus-visible,
+.logo:focus-visible,
+.arrow-link:focus-visible,
+.contact-list a:focus-visible,
+.conception-link:focus-visible {
+  opacity: 1;
+  text-decoration: underline;
+}
+.site-header nav {
+  flex-wrap: wrap;
+}
+main {
+  min-width: 0;
+}
+p, li, .docx-content, .concept-reader-body {
+  overflow-wrap: break-word;
+}
+img {
+  max-width: 100%;
+}
+button,
+.sort-btn,
+.tag,
+.conception-open-list,
+.concept-open,
+.modal-close,
+.lightbox-close {
+  min-height: 36px;
+}
+.conception-open-list,
+.concept-open {
+  padding: 8px 4px;
+}
+.text-grid > *,
+.timeline-item > *,
+.cv-entry > *,
+.conception-card > * {
+  min-width: 0;
+}
+.docx-content {
+  width: min(100%, 850px);
+}
+.docx-content table {
+  display: block;
+  overflow-x: auto;
+}
+.series-modal,
+.lightbox {
+  overscroll-behavior: contain;
+}
+@media (max-width: 800px) {
+  .site-header {
+    gap: 14px;
+  }
+  .site-header nav {
+    row-gap: 6px;
+  }
+  .hero {
+    min-height: auto;
+    padding: clamp(72px, 15vh, 130px) 0 70px;
+  }
+  .home-grid {
+    gap: 22px;
+    padding-bottom: 70px;
+  }
+  .timeline-item {
+    grid-template-columns: 82px minmax(0, 1fr);
+    gap: 18px;
+  }
+}
+@media (max-width: 560px) {
+  .site-header {
+    position: relative;
+    display: block;
+  }
+  .site-header nav {
+    justify-content: flex-start;
+    margin-top: 12px;
+    gap: 8px 14px;
+  }
+  .site-header nav a {
+    min-height: 32px;
+    display: inline-flex;
+    align-items: center;
+  }
+  .page {
+    padding-top: 38px;
+    padding-bottom: 70px;
+  }
+  .page-title {
+    overflow-wrap: anywhere;
+    margin-bottom: 38px;
+  }
+  .text-grid {
+    gap: 20px;
+  }
+  .timeline-item {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .work-toolbar {
+    gap: 14px;
+  }
+  .filter-row {
+    gap: 7px 14px;
+  }
+  .sorts {
+    flex-wrap: wrap;
+  }
+  .series-modal-panel {
+    overscroll-behavior: contain;
+  }
+  .lightbox {
+    padding: 18px;
+  }
+  .lightbox img {
+    max-width: 100%;
+    max-height: 78vh;
+  }
+  .docx-content {
+    padding: 20px 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
