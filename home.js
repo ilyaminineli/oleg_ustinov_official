@@ -25,6 +25,7 @@ async function loadLatest() {
       (i) =>
         i.type === "blob" &&
         i.path.startsWith("img/") &&
+        !i.path.startsWith("img/og/") &&
         !i.path.includes("/VLADEY/") &&
         !/\.(jpe?g|png|webp|gif)$/i.test(i.path) === false &&
         !/\bdetail\b|details|детал/i.test(i.path),
