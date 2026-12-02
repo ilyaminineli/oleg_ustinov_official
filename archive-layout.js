@@ -31,7 +31,7 @@
 
     const details = group.works.filter((work) => work.detail).length;
 
-    return `<article class="series-card standalone-card" role="button" tabindex="0" aria-label="Open work: ${safeHtml(main.title)}" data-series-key="${safeHtml(group.key)}" data-image="${safeHtml(main.path)}">
+    return `<div class="series-card standalone-card" role="button" tabindex="0" data-series-key="${safeHtml(group.key)}" data-image="${safeHtml(main.path)}">
       <div class="series-preview-grid single">
         <div class="series-preview-shot">
           <img src="${pathUrl(main.path)}" alt="${safeHtml(main.title)}" loading="lazy">
@@ -51,7 +51,7 @@
           <span>${details ? `${details} details` : "view"}</span>
         </div>
       </div>
-    </article>`;
+    </div>`;
   }
 
   function renderCollectionCard(group) {
@@ -75,7 +75,7 @@
       .filter((work) => !work.installation)
       .slice(0, 3);
 
-    return `<article class="series-card collection-card" role="button" tabindex="0" aria-label="Open series: ${safeHtml(displaySeries(group.series))}" data-series-key="${safeHtml(group.key)}">
+    return `<div class="series-card collection-card" role="button" tabindex="0" data-series-key="${safeHtml(group.key)}">
       <div class="series-preview-grid">
         ${previewShots
           .map(
@@ -109,7 +109,7 @@
           <span>${concept || info?.concept ? "concept" : ""}</span>
         </div>
       </div>
-    </article>`;
+    </div>`;
   }
 
   function renderArchiveV2() {
