@@ -932,6 +932,7 @@ document.addEventListener("click", (event) => {
   }
 
   if (standalone) {
+    standalone.focus({ preventScroll: true });
     const key = standalone.dataset.seriesKey;
     const group = seriesGroups().find((item) => item.key === key);
 
@@ -945,6 +946,7 @@ document.addEventListener("click", (event) => {
   }
 
   if (seriesWork) {
+    seriesWork.focus({ preventScroll: true });
     const work = artworks.find(
       (item) => item.path === seriesWork.dataset.image,
     );
@@ -953,6 +955,7 @@ document.addEventListener("click", (event) => {
   }
 
   if (seriesCard) {
+    seriesCard.focus({ preventScroll: true });
     openSeries(seriesCard.dataset.seriesKey);
   }
 });
