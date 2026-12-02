@@ -660,7 +660,7 @@ footer {
 .timeline-item .year {
   font-family: "DM Mono", monospace;
 }
-.timeline-item h3 {
+.timeline-item h2 {
   font-size: 16px;
   font-weight: 500;
   margin: 0 0 5px;
