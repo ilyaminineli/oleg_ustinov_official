@@ -34,23 +34,25 @@
 </script>
   </head>
   <body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
     <header class="site-header">
       <a class="logo" href="index.html">Oleg Ustinov</a>
       <nav aria-label="Primary navigation">
         <a href="about.html">about</a>
-        <a href="works.html">works</a>
+        <a href="works.html" aria-current="page">works</a>
         <a href="projects.html">projects</a>
         <a href="exhibitions.html">exhibitions</a>
+        <a href="cv.html">CV</a>
         <a href="contacts.html">contact</a>
       </nav>
     </header>
 
-    <main class="page">
+    <main id="main-content" class="page">
       <p class="eyebrow">archive</p>
       <h1 class="page-title">works</h1>
 
       <div class="work-toolbar">
-        <div class="archive-filters" id="filters">
+        <div class="archive-filters" id="filters" role="group" aria-label="Filter works by year and medium">
           <div class="filter-block">
             <span class="filter-label">years</span>
             <div class="filter-row year-pills" id="year-row"></div>
@@ -61,8 +63,8 @@
           </div>
         </div>
         <div class="sorts">
-          <button class="sort-btn active" data-sort="year">year ↓</button>
-          <button class="sort-btn" data-sort="medium">medium</button>
+          <button class="sort-btn active" data-sort="year" aria-pressed="true">year ↓</button>
+          <button class="sort-btn" data-sort="medium" aria-pressed="false">medium</button>
         </div>
       </div>
 
@@ -80,8 +82,8 @@
       </section>
     </main>
 
-    <div class="series-modal" id="series-modal" aria-hidden="true">
-      <div class="series-modal-panel">
+    <div class="series-modal" id="series-modal" role="dialog" aria-modal="true" aria-labelledby="series-modal-title" aria-hidden="true">
+      <div class="series-modal-panel" tabindex="-1">
         <button class="modal-close" id="series-close" aria-label="Close">
           ×
         </button>
@@ -89,7 +91,7 @@
       </div>
     </div>
 
-    <div class="lightbox" id="lightbox" aria-hidden="true">
+    <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Artwork preview" aria-hidden="true" tabindex="-1">
       <button
         class="lightbox-close"
         id="lightbox-close"
