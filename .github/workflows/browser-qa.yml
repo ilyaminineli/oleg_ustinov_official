@@ -20,9 +20,10 @@ jobs:
           node-version: 22
       - name: Install browser test dependencies
         run: |
-          npm init -y
-          npm install --no-save playwright axe-core
+          npm install
           npx playwright install --with-deps chromium
+      - name: Generate sitemap and validate metadata, canonical URLs and local links
+        run: npm run build
       - name: Start static site server
         run: |
           python3 -m http.server 4173 > /tmp/site-server.log 2>&1 &
