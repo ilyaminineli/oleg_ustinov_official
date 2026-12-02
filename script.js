@@ -479,7 +479,7 @@ function renderArchive() {
 }
 
 function renderWorkCard(work) {
-  return `<article class="series-work" role="button" tabindex="0" aria-label="View artwork: ${safeHtml(work.title)}" data-image="${safeHtml(work.path)}">
+  return `<div class="series-work" role="button" tabindex="0" data-image="${safeHtml(work.path)}">
     <div class="series-work-image">
       <img src="${pathUrl(work.path)}" alt="${safeHtml(work.title)}" loading="lazy">
     </div>
@@ -494,7 +494,7 @@ function renderWorkCard(work) {
           .join("")}
       </div>
     </div>
-  </article>`;
+  </div>`;
 }
 
 function safeLinkUrl(url = "") {
@@ -817,6 +817,7 @@ async function loadArchive() {
         (item) =>
           item.type === "blob" &&
           item.path.startsWith("img/") &&
+          !item.path.startsWith("img/og/") &&
           !/tags_n_meta\.ods$/i.test(item.path) &&
           !/\/VLADEY\//i.test(item.path) &&
           /\.(jpe?g|png|webp|gif)$/i.test(item.path),
