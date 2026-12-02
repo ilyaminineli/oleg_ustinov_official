@@ -479,7 +479,7 @@ function renderArchive() {
 }
 
 function renderWorkCard(work) {
-  return `<article class="series-work" data-image="${safeHtml(work.path)}">
+  return `<article class="series-work" role="button" tabindex="0" aria-label="View artwork: ${safeHtml(work.title)}" data-image="${safeHtml(work.path)}">
     <div class="series-work-image">
       <img src="${pathUrl(work.path)}" alt="${safeHtml(work.title)}" loading="lazy">
     </div>
@@ -651,7 +651,7 @@ function openConcept(path, title = "Conception") {
   seriesModalContent.innerHTML = `<div class="series-modal-head">
     <div>
       <p class="eyebrow">text</p>
-      <h1>${safeHtml(title)}</h1>
+      <h1 id="series-modal-title">${safeHtml(title)}</h1>
     </div>
     <div class="series-modal-stats"><span>markdown</span></div>
   </div>
@@ -690,7 +690,7 @@ function openSeries(key) {
   seriesModalContent.innerHTML = `<div class="series-modal-head">
     <div>
       <p class="eyebrow">${safeHtml(group.year || "archive")}</p>
-      <h1>${safeHtml(title)}</h1>
+      <h1 id="series-modal-title">${safeHtml(title)}</h1>
     </div>
     <div class="series-modal-stats">
       <span>${mains.length} ${group.series ? "works" : "work"}</span>
