@@ -19,6 +19,59 @@ let conceptions = [];
 let activeYear = "all";
 let activeTags = [];
 let sortMode = "year";
+const dialogStack = [];
+const FOCUSABLE_SELECTOR =
+  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+function focusDialog(dialog) {
+  const target =
+    dialog?.querySelector(".modal-close, .lightbox-close") ||
+    dialog?.querySelector(FOCUSABLE_SELECTOR) ||
+    dialog;
+  target?.focus({ preventScroll: true });
+}
+
+function activateDialog(dialog) {
+  if (!dialog) return;
+  const previous = dialogStack[dialogStack.length - 1];
+  if (previous?.dialog === dialog) return;
+  if (previous) previous.dialog.setAttribute("aria-hidden", "true");
+
+  dialogStack.push({ dialog, returnFocus: document.activeElement });
+  dialog.classList.add("open");
+  dialog.setAttribute("aria-hidden", "false");
+  document.body.classList.add("modal-open");
+  requestAnimationFrame(() => focusDialog(dialog));
+}
+
+function deactivateDialog(dialog) {
+  const index = dialogStack.findIndex((entry) => entry.dialog === dialog);
+  if (index < 0) {
+    dialog?.classList.remove("open");
+    dialog?.setAttribute("aria-hidden", "true");
+    return;
+  }
+
+  const [entry] = dialogStack.splice(index, 1);
+  dialog.classList.remove("open");
+  dialog.setAttribute("aria-hidden", "true");
+
+  const next = dialogStack[dialogStack.length - 1];
+  if (next) next.dialog.setAttribute("aria-hidden", "false");
+  document.body.classList.toggle("modal-open", dialogStack.length > 0);
+
+  requestAnimationFrame(() => {
+    if (
+      entry.returnFocus instanceof HTMLElement &&
+      entry.returnFocus.isConnected &&
+      !entry.returnFocus.closest('[aria-hidden="true"]')
+    ) {
+      entry.returnFocus.focus({ preventScroll: true });
+    } else if (next) {
+      focusDialog(next.dialog);
+    }
+  });
+}
 
 const titleTranslations = {
   "Серия Caustic Window": "Caustic Window",
@@ -241,10 +294,10 @@ function renderFilters() {
 
   if (yearRow) {
     yearRow.innerHTML = [
-      `<button class="tag ${activeYear === "all" ? "active" : ""}" data-year="all">#all</button>`,
+      `<button class="tag ${activeYear === "all" ? "active" : ""}" data-year="all" aria-pressed="${activeYear === "all"}">#all</button>`,
       ...years.map(
         (year) =>
-          `<button class="tag ${activeYear === year ? "active" : ""}" data-year="${year}">#${year}</button>`,
+          `<button class="tag ${activeYear === year ? "active" : ""}" data-year="${year}" aria-pressed="${activeYear === year}">#${year}</button>`,
       ),
     ].join("");
   }
@@ -265,9 +318,9 @@ function renderFilters() {
     filterRow.innerHTML = [
       ...tags.map(
         (tag) =>
-          `<button class="tag ${activeTags.includes(tag) ? "active" : ""}" data-tag="${safeHtml(tag)}">#${safeHtml(tag)}</button>`,
+          `<button class="tag ${activeTags.includes(tag) ? "active" : ""}" data-tag="${safeHtml(tag)}" aria-pressed="${activeTags.includes(tag)}">#${safeHtml(tag)}</button>`,
       ),
-      `<button class="tag clear-tags ${activeTags.length ? "visible" : ""}" data-clear-tags>clear</button>`,
+      `<button class="tag clear-tags ${activeTags.length ? "visible" : ""}" data-clear-tags aria-label="Clear selected filters">clear</button>`,
     ].join("");
   }
 }
@@ -610,9 +663,7 @@ function openConcept(path, title = "Conception") {
     <div class="concept-reader-body" data-concept-reader>loading text…</div>
   </section>`;
 
-  seriesModal.classList.add("open");
-  seriesModal.setAttribute("aria-hidden", "false");
-  document.body.classList.add("modal-open");
+  activateDialog(seriesModal);
 
   renderMarkdown(
     path,
@@ -665,9 +716,7 @@ function openSeries(key) {
       : ""
   }`;
 
-  seriesModal.classList.add("open");
-  seriesModal.setAttribute("aria-hidden", "false");
-  document.body.classList.add("modal-open");
+  activateDialog(seriesModal);
 
   const preview = seriesModalContent.querySelector("[data-concept-preview]");
   const file = conceptFile(concept);
@@ -675,9 +724,11 @@ function openSeries(key) {
 }
 
 function closeSeries() {
-  seriesModal?.classList.remove("open");
-  seriesModal?.setAttribute("aria-hidden", "true");
-  document.body.classList.remove("modal-open");
+  deactivateDialog(seriesModal);
+}
+
+function closeLightbox() {
+  deactivateDialog(lightbox);
 }
 
 function openLightbox(work) {
@@ -691,8 +742,7 @@ function openLightbox(work) {
       .join(" · ");
   }
 
-  lightbox.classList.add("open");
-  lightbox.setAttribute("aria-hidden", "false");
+  activateDialog(lightbox);
 }
 
 function renderConceptions() {
@@ -865,7 +915,9 @@ document.addEventListener("click", (event) => {
   if (sort) {
     sortMode = sort.dataset.sort;
     document.querySelectorAll("[data-sort]").forEach((button) => {
-      button.classList.toggle("active", button.dataset.sort === sortMode);
+      const selected = button.dataset.sort === sortMode;
+      button.classList.toggle("active", selected);
+      button.setAttribute("aria-pressed", String(selected));
     });
     renderArchive();
     return;
@@ -911,26 +963,41 @@ seriesModal?.addEventListener("click", (event) => {
   if (event.target === seriesModal) closeSeries();
 });
 
-document.getElementById("lightbox-close")?.addEventListener("click", () => {
-  lightbox?.classList.remove("open");
-  lightbox?.setAttribute("aria-hidden", "true");
-});
+document.getElementById("lightbox-close")?.addEventListener("click", closeLightbox);
 
 lightbox?.addEventListener("click", (event) => {
-  if (event.target === lightbox) {
-    lightbox.classList.remove("open");
-    lightbox.setAttribute("aria-hidden", "true");
-  }
+  if (event.target === lightbox) closeLightbox();
 });
 
 document.addEventListener("keydown", (event) => {
-  if (event.key !== "Escape") return;
+  const active = dialogStack[dialogStack.length - 1]?.dialog;
 
-  if (lightbox?.classList.contains("open")) {
-    lightbox.classList.remove("open");
-    lightbox.setAttribute("aria-hidden", "true");
-  } else {
-    closeSeries();
+  if (event.key === "Escape" && active) {
+    event.preventDefault();
+    if (active === lightbox) closeLightbox();
+    else if (active === seriesModal) closeSeries();
+    return;
+  }
+
+  if (event.key !== "Tab" || !active) return;
+  const focusable = [...active.querySelectorAll(FOCUSABLE_SELECTOR)].filter(
+    (element) => element.getClientRects().length > 0,
+  );
+
+  if (!focusable.length) {
+    event.preventDefault();
+    active.focus();
+    return;
+  }
+
+  const first = focusable[0];
+  const last = focusable[focusable.length - 1];
+  if (event.shiftKey && document.activeElement === first) {
+    event.preventDefault();
+    last.focus();
+  } else if (!event.shiftKey && document.activeElement === last) {
+    event.preventDefault();
+    first.focus();
   }
 });
 
