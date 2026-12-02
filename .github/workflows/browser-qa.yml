@@ -1,0 +1,45 @@
+name: Browser accessibility and visual QA
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  browser-qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install browser test dependencies
+        run: |
+          npm init -y
+          npm install --no-save playwright axe-core
+          npx playwright install --with-deps chromium
+      - name: Start static site server
+        run: |
+          python3 -m http.server 4173 > /tmp/site-server.log 2>&1 &
+          echo $! > /tmp/site-server.pid
+          for attempt in $(seq 1 20); do
+            if curl --fail --silent http://127.0.0.1:4173/ > /dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/site-server.log
+          exit 1
+      - name: Run responsive, accessibility and interaction checks
+        run: node tests/browser-qa.mjs
+      - name: Upload screenshots and QA report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-qa-artifacts
+          path: qa-artifacts/
+          if-no-files-found: warn
+          retention-days: 14
