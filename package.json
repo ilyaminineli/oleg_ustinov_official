@@ -1,0 +1,16 @@
+{
+  "name": "oleg-ustinov-portfolio",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "npm run sitemap && npm run validate",
+    "sitemap": "node scripts/generate-sitemap.mjs",
+    "validate": "node scripts/validate-site.mjs",
+    "qa:browser": "node tests/browser-qa.mjs",
+    "test": "npm run build && npm run qa:browser"
+  },
+  "devDependencies": {
+    "axe-core": "^4.10.3",
+    "playwright": "^1.57.0"
+  }
+}
