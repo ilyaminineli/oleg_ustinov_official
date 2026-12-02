@@ -1150,3 +1150,45 @@ button,
     scroll-behavior: auto !important;
   }
 }
+
+
+/* Visual QA follow-up: meet text contrast and make keyboard navigation discoverable. */
+:root {
+  --muted: #6b6862;
+}
+.placeholder {
+  color: #555;
+}
+.site-header nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+}
+.skip-link {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 200;
+  padding: 10px 14px;
+  color: var(--bg);
+  background: var(--ink);
+  transform: translateY(-160%);
+  transition: transform 0.15s ease;
+}
+.skip-link:focus {
+  transform: translateY(0);
+}
+[role="button"]:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 4px;
+}
+@media (max-width: 560px) {
+  .site-header nav a {
+    min-height: 36px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skip-link {
+    transition: none;
+  }
+}
