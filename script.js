@@ -970,6 +970,15 @@ lightbox?.addEventListener("click", (event) => {
 });
 
 document.addEventListener("keydown", (event) => {
+  const card = event.target.closest(
+    '[role="button"][data-series-key], .series-work[role="button"]',
+  );
+  if (card && (event.key === "Enter" || event.key === " ")) {
+    event.preventDefault();
+    card.click();
+    return;
+  }
+
   const active = dialogStack[dialogStack.length - 1]?.dialog;
 
   if (event.key === "Escape" && active) {
