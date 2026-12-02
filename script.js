@@ -967,7 +967,9 @@ seriesModal?.addEventListener("click", (event) => {
   if (event.target === seriesModal) closeSeries();
 });
 
-document.getElementById("lightbox-close")?.addEventListener("click", closeLightbox);
+document
+  .getElementById("lightbox-close")
+  ?.addEventListener("click", closeLightbox);
 
 lightbox?.addEventListener("click", (event) => {
   if (event.target === lightbox) closeLightbox();

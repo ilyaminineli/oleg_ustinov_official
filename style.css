@@ -849,7 +849,6 @@ footer {
   }
 }
 
-
 /* Reading comfort: keep the editorial grid, improve the text measure and rhythm. */
 body {
   font-size: 16px;
@@ -979,7 +978,9 @@ button:focus-visible {
   outline-offset: 4px;
 }
 @media (max-width: 800px) {
-  body { font-size: 16px; }
+  body {
+    font-size: 16px;
+  }
   .text-grid p,
   .cv-bio p,
   .cv-entry-content p,
@@ -988,15 +989,23 @@ button:focus-visible {
   .projects-empty,
   .concept-reader-body p,
   .concept-preview p,
-  .docx-content p { font-size: 16px; line-height: 1.75; }
+  .docx-content p {
+    font-size: 16px;
+    line-height: 1.75;
+  }
 }
 @media (max-width: 480px) {
-  .site-header nav { font-size: 12px; }
-  .site-header nav a { font-size: 12px; }
+  .site-header nav {
+    font-size: 12px;
+  }
+  .site-header nav a {
+    font-size: 12px;
+  }
   .concept-reader-body,
-  .concept-preview { font-size: 16px; }
+  .concept-preview {
+    font-size: 16px;
+  }
 }
-
 
 /* Accessibility and reading refinement — preserve the existing visual system. */
 :focus-visible {
@@ -1028,7 +1037,10 @@ button:focus-visible {
 main {
   min-width: 0;
 }
-p, li, .docx-content, .concept-reader-body {
+p,
+li,
+.docx-content,
+.concept-reader-body {
   overflow-wrap: break-word;
 }
 img {
@@ -1150,7 +1162,6 @@ button,
     scroll-behavior: auto !important;
   }
 }
-
 
 /* Visual QA follow-up: meet text contrast and make keyboard navigation discoverable. */
 :root {

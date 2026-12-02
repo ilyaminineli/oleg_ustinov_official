@@ -52,7 +52,14 @@ async function runAxe(page) {
     const result = await window.axe.run(document, {
       runOnly: {
         type: "tag",
-        values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"],
+        values: [
+          "wcag2a",
+          "wcag2aa",
+          "wcag21a",
+          "wcag21aa",
+          "wcag22aa",
+          "best-practice",
+        ],
       },
     });
     return {
@@ -91,9 +98,16 @@ try {
         title: document.title,
         h1Count: document.querySelectorAll("h1").length,
         mainCount: document.querySelectorAll("main").length,
-        mainFocusable: document.querySelector("main#main-content")?.getAttribute("tabindex") === "-1",
-        skipLink: Boolean(document.querySelector('a.skip-link[href="#main-content"]')),
-        primaryNav: Boolean(document.querySelector('nav[aria-label="Primary navigation"]')),
+        mainFocusable:
+          document
+            .querySelector("main#main-content")
+            ?.getAttribute("tabindex") === "-1",
+        skipLink: Boolean(
+          document.querySelector('a.skip-link[href="#main-content"]'),
+        ),
+        primaryNav: Boolean(
+          document.querySelector('nav[aria-label="Primary navigation"]'),
+        ),
         currentPage: Boolean(document.querySelector('[aria-current="page"]')),
         viewportWidth: window.innerWidth,
         documentWidth: document.documentElement.scrollWidth,
@@ -141,8 +155,11 @@ try {
   await page.addScriptTag({ content: axe.source });
   await page.waitForFunction(
     () => {
-      const status = document.querySelector("#archive-status")?.textContent || "";
-      return status.includes("images ·") || status.includes("could not be loaded");
+      const status =
+        document.querySelector("#archive-status")?.textContent || "";
+      return (
+        status.includes("images ·") || status.includes("could not be loaded")
+      );
     },
     null,
     { timeout: 30000 },
@@ -150,17 +167,26 @@ try {
 
   const archiveState = await page.evaluate(() => ({
     status: document.querySelector("#archive-status")?.textContent || "",
-    cards: document.querySelectorAll(".series-card[role='button'][tabindex='0']").length,
-    collections: document.querySelectorAll(".series-card.collection-card[role='button'][tabindex='0']").length,
-    yearFilters: document.querySelectorAll("#year-row button[aria-pressed]").length,
-    mediaFilters: document.querySelectorAll("#filter-row button[aria-pressed]").length,
-    accidentalOgCard: [...document.querySelectorAll(".series-card")]
-      .some((card) => /oleg-ustinov-social/i.test(card.textContent || "")),
+    cards: document.querySelectorAll(
+      ".series-card[role='button'][tabindex='0']",
+    ).length,
+    collections: document.querySelectorAll(
+      ".series-card.collection-card[role='button'][tabindex='0']",
+    ).length,
+    yearFilters: document.querySelectorAll("#year-row button[aria-pressed]")
+      .length,
+    mediaFilters: document.querySelectorAll("#filter-row button[aria-pressed]")
+      .length,
+    accidentalOgCard: [...document.querySelectorAll(".series-card")].some(
+      (card) => /oleg-ustinov-social/i.test(card.textContent || ""),
+    ),
   }));
   results.interactions.archive = archiveState;
 
   if (archiveState.collections > 0) {
-    const seriesCard = page.locator(".series-card.collection-card[role='button'][tabindex='0']").first();
+    const seriesCard = page
+      .locator(".series-card.collection-card[role='button'][tabindex='0']")
+      .first();
     await seriesCard.focus();
     await page.keyboard.press("Enter");
     await page.locator("#series-modal.open").waitFor({ state: "visible" });
@@ -172,21 +198,35 @@ try {
 
     const dialogState = await page.evaluate(() => ({
       role: document.querySelector("#series-modal")?.getAttribute("role"),
-      modal: document.querySelector("#series-modal")?.getAttribute("aria-modal"),
-      hidden: document.querySelector("#series-modal")?.getAttribute("aria-hidden"),
-      focused: document.activeElement?.id || document.activeElement?.className || document.activeElement?.tagName,
-      labelledBy: document.querySelector("#series-modal")?.getAttribute("aria-labelledby"),
+      modal: document
+        .querySelector("#series-modal")
+        ?.getAttribute("aria-modal"),
+      hidden: document
+        .querySelector("#series-modal")
+        ?.getAttribute("aria-hidden"),
+      focused:
+        document.activeElement?.id ||
+        document.activeElement?.className ||
+        document.activeElement?.tagName,
+      labelledBy: document
+        .querySelector("#series-modal")
+        ?.getAttribute("aria-labelledby"),
       labelExists: Boolean(document.getElementById("series-modal-title")),
     }));
     const modalAxe = await runAxe(page);
-    await page.screenshot({ path: "qa-artifacts/works-series-dialog.png", animations: "disabled" });
+    await page.screenshot({
+      path: "qa-artifacts/works-series-dialog.png",
+      animations: "disabled",
+    });
 
     await page.keyboard.press("Tab");
     const tabMovesWithinDialog = await page.evaluate(() =>
       Boolean(document.activeElement?.closest("#series-modal")),
     );
 
-    const artwork = page.locator("#series-modal .series-work[role='button']").first();
+    const artwork = page
+      .locator("#series-modal .series-work[role='button']")
+      .first();
     let nestedLightbox = false;
     let lightboxAxe = { violations: [] };
     if (await artwork.count()) {
@@ -194,10 +234,15 @@ try {
       await page.keyboard.press("Enter");
       await page.locator("#lightbox.open").waitFor({ state: "visible" });
       nestedLightbox = await page.evaluate(
-        () => document.querySelector("#lightbox")?.getAttribute("aria-modal") === "true",
+        () =>
+          document.querySelector("#lightbox")?.getAttribute("aria-modal") ===
+          "true",
       );
       lightboxAxe = await runAxe(page);
-      await page.screenshot({ path: "qa-artifacts/works-artwork-lightbox.png", animations: "disabled" });
+      await page.screenshot({
+        path: "qa-artifacts/works-artwork-lightbox.png",
+        animations: "disabled",
+      });
       await page.keyboard.press("Escape");
       await page.locator("#lightbox.open").waitFor({ state: "hidden" });
     }
@@ -205,12 +250,18 @@ try {
     await page.keyboard.press("Escape");
     await page.locator("#series-modal.open").waitFor({ state: "hidden" });
     await page.waitForFunction(
-      () => document.activeElement?.matches(".series-card.collection-card[role='button']"),
+      () =>
+        document.activeElement?.matches(
+          ".series-card.collection-card[role='button']",
+        ),
       null,
       { timeout: 5000 },
     );
     const returnedFocus = await page.evaluate(
-      () => document.activeElement?.matches(".series-card.collection-card[role='button']") || false,
+      () =>
+        document.activeElement?.matches(
+          ".series-card.collection-card[role='button']",
+        ) || false,
     );
 
     results.interactions.dialog = {
@@ -227,12 +278,16 @@ try {
   const sortButton = page.locator('[data-sort="medium"]');
   if (await sortButton.count()) {
     await sortButton.click();
-    results.interactions.sortPressed = await sortButton.getAttribute("aria-pressed");
+    results.interactions.sortPressed =
+      await sortButton.getAttribute("aria-pressed");
   }
   await page.close();
 } finally {
   await fs.mkdir("qa-artifacts", { recursive: true });
-  await fs.writeFile("qa-artifacts/report.json", JSON.stringify(results, null, 2));
+  await fs.writeFile(
+    "qa-artifacts/report.json",
+    JSON.stringify(results, null, 2),
+  );
   await browser.close();
 }
 
@@ -276,28 +331,56 @@ const missingStructure = results.pages.filter(
 );
 const interactionFailures = [];
 if (results.interactions.archive?.cards > 0) {
-  if (results.interactions.archive.accidentalOgCard) interactionFailures.push("social preview artwork leaked into the works archive");
-  if (results.interactions.dialog?.hidden !== "false") interactionFailures.push("series dialog did not expose aria-hidden=false");
-  if (!results.interactions.dialog?.labelExists) interactionFailures.push("series dialog title label missing");
-  if (!results.interactions.dialog?.tabMovesWithinDialog) interactionFailures.push("Tab escaped the active series dialog");
-  if (!results.interactions.dialog?.nestedLightbox) interactionFailures.push("artwork preview did not open as a modal lightbox");
-  if (!results.interactions.dialog?.returnedFocus) interactionFailures.push("focus was not restored to the series card");
-  if (results.interactions.sortPressed !== "true") interactionFailures.push("sort selection is not announced with aria-pressed=true");
+  if (results.interactions.archive.accidentalOgCard)
+    interactionFailures.push(
+      "social preview artwork leaked into the works archive",
+    );
+  if (results.interactions.dialog?.hidden !== "false")
+    interactionFailures.push("series dialog did not expose aria-hidden=false");
+  if (!results.interactions.dialog?.labelExists)
+    interactionFailures.push("series dialog title label missing");
+  if (!results.interactions.dialog?.tabMovesWithinDialog)
+    interactionFailures.push("Tab escaped the active series dialog");
+  if (!results.interactions.dialog?.nestedLightbox)
+    interactionFailures.push(
+      "artwork preview did not open as a modal lightbox",
+    );
+  if (!results.interactions.dialog?.returnedFocus)
+    interactionFailures.push("focus was not restored to the series card");
+  if (results.interactions.sortPressed !== "true")
+    interactionFailures.push(
+      "sort selection is not announced with aria-pressed=true",
+    );
 } else {
-  interactionFailures.push("dynamic archive did not provide keyboard-operable cards");
+  interactionFailures.push(
+    "dynamic archive did not provide keyboard-operable cards",
+  );
 }
 
-console.log(JSON.stringify({
-  pagesChecked: results.pages.length,
-  axeViolations: violations,
-  horizontalOverflow: overflow.map((page) => ({ route: page.route, viewport: page.viewport, width: page.documentWidth })),
-  failedResponses: brokenPages.map((page) => ({ route: page.route, status: page.status })),
-  missingStructure: missingStructure.map((page) => page.route),
-  interactions: results.interactions,
-  interactionFailures,
-  consoleErrors: results.consoleErrors.slice(0, 20),
-  failedRequests: results.failedRequests.slice(0, 20),
-}, null, 2));
+console.log(
+  JSON.stringify(
+    {
+      pagesChecked: results.pages.length,
+      axeViolations: violations,
+      horizontalOverflow: overflow.map((page) => ({
+        route: page.route,
+        viewport: page.viewport,
+        width: page.documentWidth,
+      })),
+      failedResponses: brokenPages.map((page) => ({
+        route: page.route,
+        status: page.status,
+      })),
+      missingStructure: missingStructure.map((page) => page.route),
+      interactions: results.interactions,
+      interactionFailures,
+      consoleErrors: results.consoleErrors.slice(0, 20),
+      failedRequests: results.failedRequests.slice(0, 20),
+    },
+    null,
+    2,
+  ),
+);
 
 if (
   violations.length ||
