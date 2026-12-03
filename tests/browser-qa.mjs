@@ -189,7 +189,7 @@ try {
       .first();
     await seriesCard.focus();
     await page.keyboard.press("Enter");
-    await page.locator("#series-modal.open").waitFor({ state: "visible" });
+    await page.locator("#series-modal.open").waitFor({ state: "visible", timeout: 8000 });
     await page.waitForFunction(
       () => document.activeElement?.id === "series-close",
       null,
