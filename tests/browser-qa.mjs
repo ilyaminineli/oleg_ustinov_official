@@ -13,9 +13,10 @@ const PAGES = [
   "contacts.html",
 ];
 const VIEWPORTS = [
-  { name: "desktop", width: 1440, height: 1000 },
+  { name: "desktop", width: 1440, height: 900 },
   { name: "tablet", width: 768, height: 1024 },
   { name: "mobile", width: 390, height: 844 },
+  { name: "narrow-mobile", width: 360, height: 800 },
 ];
 
 const browser = await chromium.launch({ headless: true });
@@ -91,6 +92,38 @@ try {
         waitUntil: "domcontentloaded",
       });
       await page.evaluate(() => document.fonts?.ready);
+
+      // Wait for asynchronous page content before recording visual evidence.
+      // Without this, the homepage screenshot can capture its empty placeholder
+      // while the GitHub-tree request and latest-work image are still loading.
+      if (route === "index.html") {
+        await page.waitForFunction(
+          () => {
+            const image = document.querySelector("#latest-work img");
+            return Boolean(image?.complete && image.naturalWidth > 0);
+          },
+          null,
+          { timeout: 30000 },
+        );
+      }
+
+      if (route === "works.html") {
+        await page.waitForFunction(
+          () =>
+            document.querySelector("#archive-status")?.textContent.includes("images ·") || false,
+          null,
+          { timeout: 30000 },
+        );
+        await page.waitForFunction(
+          () => {
+            const image = document.querySelector("#works-archive img");
+            return Boolean(image?.complete && image.naturalWidth > 0);
+          },
+          null,
+          { timeout: 30000 },
+        );
+      }
+
       await page.waitForTimeout(150);
       await page.addScriptTag({ content: axe.source });
 
@@ -150,7 +183,7 @@ try {
 
   // Browser-level keyboard and interaction checks for the dynamically loaded works archive.
   const page = await context.newPage();
-  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(`${BASE}/works.html`, { waitUntil: "domcontentloaded" });
   await page.addScriptTag({ content: axe.source });
   await page.waitForFunction(

@@ -61,7 +61,7 @@ for (const page of manifest.pages) {
     );
   if (canonical.length !== 1 || canonical[0][1] !== canonicalExpected)
     errors.push(`${page.file}: canonical must equal ${canonicalExpected}`);
-  const normalizeText = (value) => value.replace(/\\s+/g, " ").trim();
+  const normalizeText = (value) => value.replace(/\s+/g, " ").trim();
   if (
     ogTitle.length !== 1 ||
     normalizeText(ogTitle[0]?.[1] || "") !== normalizeText(title[0]?.[1] || "")
