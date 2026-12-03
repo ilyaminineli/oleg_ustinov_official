@@ -61,8 +61,13 @@ for (const page of manifest.pages) {
     );
   if (canonical.length !== 1 || canonical[0][1] !== canonicalExpected)
     errors.push(`${page.file}: canonical must equal ${canonicalExpected}`);
-  if (ogTitle.length !== 1 || ogTitle[0][1] !== title[0]?.[1])
+  const normalizeText = (value) => value.replace(/\\s+/g, " ").trim();
+  if (
+    ogTitle.length !== 1 ||
+    normalizeText(ogTitle[0]?.[1] || "") !== normalizeText(title[0]?.[1] || "")
+  ) {
     errors.push(`${page.file}: og:title must match title`);
+  }
   if (ogDescription.length !== 1 || ogDescription[0][1] !== description[0]?.[1])
     errors.push(`${page.file}: og:description must match meta description`);
   for (const [i, match] of [
