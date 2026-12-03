@@ -7,7 +7,7 @@
     "sitemap": "node scripts/generate-sitemap.mjs",
     "validate": "node scripts/validate-site.mjs",
     "qa:browser": "node tests/browser-qa.mjs",
-    "test": "npm run build && npm run qa:browser"
+    "test": "npm run build && node tests/run-browser-qa.mjs"
   },
   "devDependencies": {
     "axe-core": "^4.10.3",

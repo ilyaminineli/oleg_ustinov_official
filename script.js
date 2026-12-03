@@ -368,114 +368,12 @@ function seriesGroups() {
 
 function renderArchive() {
   if (!archiveRoot) return;
-
-  const groups = seriesGroups();
-  const byYear = new Map();
-
-  groups.forEach((group) => {
-    const year = group.year || "Archive";
-    if (!byYear.has(year)) byYear.set(year, []);
-    byYear.get(year).push(group);
-  });
-
+  if (typeof window.renderArchive === "function") {
+    window.renderArchive();
+    return;
+  }
   archiveRoot.innerHTML =
-    [...byYear.entries()]
-      .map(
-        ([year, items]) =>
-          `<section class="year-section"><div class="year-heading"><span class="year-big">${safeHtml(year)}</span><span>${items.length} entries</span></div><div class="series-grid">${items
-            .map((group) => {
-              const main =
-                group.works.find((work) => !work.detail) || group.works[0];
-              const info = matchSeriesMeta(group.series);
-              const concept = matchConcept(group.series);
-              const details = group.works.filter((work) => work.detail).length;
-
-              const tags = [
-                ...new Set([
-                  ...(info?.tags || []),
-                  ...group.works.flatMap((work) => work.tags),
-                ]),
-              ].filter((tag) => !["detail", "installation"].includes(tag));
-
-              if (!group.series) {
-                return `<article class="series-card standalone-card" data-series-key="${safeHtml(group.key)}" data-image="${safeHtml(main.path)}">
-          <div class="series-preview-grid single">
-            <div class="series-preview-shot">
-              <img src="${pathUrl(main.path)}" alt="${safeHtml(main.title)}" loading="lazy">
-              ${details ? `<span class="preview-label">${details} detail${details === 1 ? "" : "s"}</span>` : ""}
-            </div>
-          </div>
-          <div class="series-card-info standalone-card-info">
-            <div class="series-card-top">
-              <div>
-                <p class="eyebrow">${safeHtml(main.year || year)}</p>
-                <h2>${safeHtml(main.title)}</h2>
-              </div>
-            </div>
-            <div class="series-tags">
-              ${tags
-                .slice(0, 10)
-                .map(
-                  (tag) =>
-                    `<span class="tag static-tag">#${safeHtml(tag)}</span>`,
-                )
-                .join("")}
-            </div>
-            <div class="series-foot standalone-card-foot">
-              <span>${safeHtml(main.metadata || "")}</span>
-              <span>${details ? `${details} details` : "view"}</span>
-            </div>
-          </div>
-        </article>`;
-              }
-
-              const mains = group.works.filter(
-                (work) => !work.detail && !work.installation,
-              );
-              const preview = mains[0] || main;
-
-              return `<article class="series-card" data-series-key="${safeHtml(group.key)}">
-        <div class="series-preview-grid">
-          ${group.works
-            .filter((work) => !work.installation)
-            .slice(0, 3)
-            .map(
-              (work) =>
-                `<div class="series-preview-shot ${work.detail ? "detail-shot" : ""}">
-              <img src="${pathUrl(work.path)}" alt="${safeHtml(work.title)}" loading="lazy">
-              ${work.detail ? '<span class="preview-label">detail</span>' : ""}
-            </div>`,
-            )
-            .join("")}
-        </div>
-        <div class="series-card-info">
-          <div class="series-card-top">
-            <div>
-              <p class="eyebrow">${safeHtml(group.year || year)}</p>
-              <h2>${safeHtml(displaySeries(group.series))}</h2>
-            </div>
-            <span class="series-count">${mains.length || group.works.length} works</span>
-          </div>
-          <div class="series-tags">
-            ${tags
-              .slice(0, 10)
-              .map(
-                (tag) =>
-                  `<span class="tag static-tag">#${safeHtml(tag)}</span>`,
-              )
-              .join("")}
-          </div>
-          <div class="series-foot">
-            <span>${details ? `${details} details` : ""}</span>
-            <span>${concept || info?.concept ? "concept" : ""}</span>
-          </div>
-        </div>
-      </article>`;
-            })
-            .join("")}</div></section>`,
-      )
-      .join("") ||
-    '<div class="archive-empty">No works match this filter.</div>';
+    '<div class="archive-empty">The archive layout is unavailable. Please reload the page.</div>';
 }
 
 function renderWorkCard(work) {
