@@ -3,20 +3,19 @@ import axe from "axe-core";
 import fs from "node:fs/promises";
 
 const BASE = "http://127.0.0.1:4173";
-const PAGES = [
-  "index.html",
-  "about.html",
-  "works.html",
-  "projects.html",
-  "exhibitions.html",
-  "cv.html",
-  "contacts.html",
-];
+const manifest = JSON.parse(
+  await fs.readFile(new URL("../data/public-works-manifest.json", import.meta.url), "utf8"),
+);
+const PAGES = manifest.pages.map((page) => ({
+  route: page.path,
+  file: page.file || page.path.replace(/^\\/+/, ""),
+}));
 const VIEWPORTS = [
   { name: "desktop", width: 1440, height: 900 },
   { name: "tablet", width: 768, height: 1024 },
   { name: "mobile", width: 390, height: 844 },
   { name: "narrow-mobile", width: 360, height: 800 },
+  { name: "minimum-reflow", width: 320, height: 720 },
 ];
 
 const browser = await chromium.launch({ headless: true });
@@ -28,6 +27,7 @@ const results = {
   runAt: new Date().toISOString(),
   viewports: VIEWPORTS,
   pages: [],
+  metadataFailures: [],
   interactions: {},
   consoleErrors: [],
   failedRequests: [],
@@ -88,7 +88,7 @@ try {
         width: viewport.width,
         height: viewport.height,
       });
-      const response = await page.goto(`${BASE}/${route}`, {
+      const response = await page.goto(`${BASE}${route.route}`, {
         waitUntil: "domcontentloaded",
       });
       await page.evaluate(() => document.fonts?.ready);
@@ -96,7 +96,7 @@ try {
       // Wait for asynchronous page content before recording visual evidence.
       // Without this, the homepage screenshot can capture its empty placeholder
       // while the GitHub-tree request and latest-work image are still loading.
-      if (route === "index.html") {
+      if (route.route === "/") {
         await page.waitForFunction(
           () => {
             const image = document.querySelector("#latest-work img");
@@ -107,7 +107,7 @@ try {
         );
       }
 
-      if (route === "works.html") {
+      if (route.route === "/works.html") {
         await page.waitForFunction(
           () =>
             document.querySelector("#archive-status")?.textContent.includes("images ·") || false,
@@ -127,32 +127,119 @@ try {
       await page.waitForTimeout(150);
       await page.addScriptTag({ content: axe.source });
 
-      const snapshot = await page.evaluate(() => ({
-        title: document.title,
-        h1Count: document.querySelectorAll("h1").length,
-        mainCount: document.querySelectorAll("main").length,
-        mainFocusable:
-          document
-            .querySelector("main#main-content")
-            ?.getAttribute("tabindex") === "-1",
-        skipLink: Boolean(
-          document.querySelector('a.skip-link[href="#main-content"]'),
-        ),
-        primaryNav: Boolean(
-          document.querySelector('nav[aria-label="Primary navigation"]'),
-        ),
-        currentPage: Boolean(document.querySelector('[aria-current="page"]')),
-        viewportWidth: window.innerWidth,
-        documentWidth: document.documentElement.scrollWidth,
-        bodyWidth: document.body.scrollWidth,
-        horizontalOverflow:
-          document.documentElement.scrollWidth > window.innerWidth + 1 ||
-          document.body.scrollWidth > window.innerWidth + 1,
-      }));
+      const snapshot = await page.evaluate(() => {
+        const readMeta = (attribute, key) => {
+          const nodes = [...document.querySelectorAll(`meta[${attribute}="${key}"]`)];
+          return {
+            count: nodes.length,
+            value: nodes[0]?.getAttribute("content")?.trim() || "",
+          };
+        };
+        const canonicalNodes = [...document.querySelectorAll('link[rel="canonical"]')];
+        return {
+          title: document.title,
+          language: document.documentElement.lang,
+          description: readMeta("name", "description"),
+          author: readMeta("name", "author"),
+          robots: readMeta("name", "robots"),
+          canonical: {
+            count: canonicalNodes.length,
+            value: canonicalNodes[0]?.getAttribute("href")?.trim() || "",
+          },
+          ogType: readMeta("property", "og:type"),
+          ogSiteName: readMeta("property", "og:site_name"),
+          ogTitle: readMeta("property", "og:title"),
+          ogDescription: readMeta("property", "og:description"),
+          ogUrl: readMeta("property", "og:url"),
+          ogImage: readMeta("property", "og:image"),
+          ogImageAlt: readMeta("property", "og:image:alt"),
+          ogLocale: readMeta("property", "og:locale"),
+          twitterCard: readMeta("name", "twitter:card"),
+          twitterTitle: readMeta("name", "twitter:title"),
+          twitterDescription: readMeta("name", "twitter:description"),
+          twitterImage: readMeta("name", "twitter:image"),
+          twitterImageAlt: readMeta("name", "twitter:image:alt"),
+          h1Count: document.querySelectorAll("h1").length,
+          mainCount: document.querySelectorAll("main").length,
+          mainFocusable:
+            document
+              .querySelector("main#main-content")
+              ?.getAttribute("tabindex") === "-1",
+          skipLink: Boolean(
+            document.querySelector('a.skip-link[href="#main-content"]'),
+          ),
+          primaryNav: Boolean(
+            document.querySelector('nav[aria-label="Primary navigation"]'),
+          ),
+          currentPage: Boolean(document.querySelector('[aria-current="page"]')),
+          viewportWidth: window.innerWidth,
+          documentWidth: document.documentElement.scrollWidth,
+          bodyWidth: document.body.scrollWidth,
+          horizontalOverflow:
+            document.documentElement.scrollWidth > window.innerWidth + 1 ||
+            document.body.scrollWidth > window.innerWidth + 1,
+        };
+      });
 
       const axeResult = await runAxe(page);
 
-      const screenshotPath = `qa-artifacts/${route.replace(".html", "")}-${viewport.name}.png`;
+      const expectedCanonical = new URL(route.route, manifest.baseUrl).href;
+      const metadataIssues = [];
+      const requiredMetadata = [
+        "description", "author", "robots", "canonical",
+        "ogType", "ogSiteName", "ogTitle", "ogDescription", "ogUrl",
+        "ogImage", "ogImageAlt", "ogLocale",
+        "twitterCard", "twitterTitle", "twitterDescription",
+        "twitterImage", "twitterImageAlt",
+      ];
+      for (const key of requiredMetadata) {
+        const item = snapshot[key];
+        if (!item || item.count !== 1 || !item.value) {
+          metadataIssues.push(key + " must occur exactly once and be non-empty");
+        }
+      }
+      if (snapshot.language !== "en") metadataIssues.push("document language must be en");
+      if (snapshot.canonical.value !== expectedCanonical) {
+        metadataIssues.push("canonical must equal " + expectedCanonical);
+      }
+      if (snapshot.robots.value && /\\b(?:noindex|none)\\b/i.test(snapshot.robots.value)) {
+        metadataIssues.push("indexable manifest route declares noindex");
+      }
+      if (snapshot.ogTitle.value !== snapshot.title) metadataIssues.push("og:title differs from title");
+      if (snapshot.twitterTitle.value !== snapshot.title) metadataIssues.push("twitter:title differs from title");
+      if (snapshot.ogDescription.value !== snapshot.description.value) {
+        metadataIssues.push("og:description differs from meta description");
+      }
+      if (snapshot.twitterDescription.value !== snapshot.description.value) {
+        metadataIssues.push("twitter:description differs from meta description");
+      }
+      if (snapshot.ogUrl.value !== expectedCanonical) metadataIssues.push("og:url differs from canonical");
+      if (snapshot.twitterImage.value !== snapshot.ogImage.value) metadataIssues.push("twitter:image differs from og:image");
+      if (snapshot.twitterImageAlt.value !== snapshot.ogImageAlt.value) {
+        metadataIssues.push("twitter:image:alt differs from og:image:alt");
+      }
+      for (const [label, value] of [["og:image", snapshot.ogImage.value], ["twitter:image", snapshot.twitterImage.value]]) {
+        try {
+          const imageUrl = new URL(value);
+          if (imageUrl.protocol !== "https:" || imageUrl.origin !== new URL(manifest.baseUrl).origin) {
+            metadataIssues.push(label + " must use the HTTPS production origin");
+          }
+        } catch {
+          metadataIssues.push(label + " must be an absolute URL");
+        }
+      }
+      if (metadataIssues.length) {
+        results.metadataFailures.push({
+          route: route.route,
+          viewport: viewport.name,
+          issues: metadataIssues,
+        });
+      }
+
+      const screenshotName = route.route === "/"
+        ? "home"
+        : route.route.replace(/^\\/+/, "").replace(/\\.html$/i, "");
+      const screenshotPath = `qa-artifacts/${screenshotName}-${viewport.name}.png`;
       await page.screenshot({
         path: screenshotPath,
         fullPage: route !== "works.html",
@@ -170,7 +257,7 @@ try {
       }
 
       results.pages.push({
-        route,
+        route: route.route,
         viewport: viewport.name,
         status: response?.status() ?? null,
         ...snapshot,
@@ -395,6 +482,7 @@ console.log(
     {
       pagesChecked: results.pages.length,
       axeViolations: violations,
+      metadataFailures: results.metadataFailures,
       horizontalOverflow: overflow.map((page) => ({
         route: page.route,
         viewport: page.viewport,
@@ -417,6 +505,7 @@ console.log(
 
 if (
   violations.length ||
+  results.metadataFailures.length ||
   overflow.length ||
   brokenPages.length ||
   missingStructure.length ||
