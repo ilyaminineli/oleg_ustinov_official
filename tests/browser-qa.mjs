@@ -8,7 +8,7 @@ const manifest = JSON.parse(
 );
 const PAGES = manifest.pages.map((page) => ({
   route: page.path,
-  file: page.file || page.path.replace(/^\\/+/, ""),
+  file: page.file || page.path,
 }));
 const VIEWPORTS = [
   { name: "desktop", width: 1440, height: 900 },
@@ -202,7 +202,7 @@ try {
       if (snapshot.canonical.value !== expectedCanonical) {
         metadataIssues.push("canonical must equal " + expectedCanonical);
       }
-      if (snapshot.robots.value && /\\b(?:noindex|none)\\b/i.test(snapshot.robots.value)) {
+      if (snapshot.robots.value && /\b(?:noindex|none)\b/i.test(snapshot.robots.value)) {
         metadataIssues.push("indexable manifest route declares noindex");
       }
       if (snapshot.ogTitle.value !== snapshot.title) metadataIssues.push("og:title differs from title");
@@ -238,11 +238,11 @@ try {
 
       const screenshotName = route.route === "/"
         ? "home"
-        : route.route.replace(/^\\/+/, "").replace(/\\.html$/i, "");
+        : route.route.replace(/^\/+/, "").replace(/\.html$/i, "");
       const screenshotPath = `qa-artifacts/${screenshotName}-${viewport.name}.png`;
       await page.screenshot({
         path: screenshotPath,
-        fullPage: route !== "works.html",
+        fullPage: route.route !== "/works.html",
         animations: "disabled",
       });
 
